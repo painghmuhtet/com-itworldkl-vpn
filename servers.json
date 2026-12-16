@@ -1,0 +1,34 @@
+{
+  "project": "com-itworldkl-vpn",
+  "brand": "IT World KL VPN",
+  "version": "1.0.0",
+  "updated_at": "2026-12-16",
+  "servers": [
+    {
+      "id": "sg-01",
+      "name": "Singapore - SG 01",
+      "country": "Singapore",
+      "country_code": "SG",
+      "city": "Singapore",
+      "region": "Asia Pacific",
+      "ipv4": "153.79.248.180",
+      "gateway": "153.79.248.1",
+      "subnet_mask": "255.255.255.0",
+      "private_network": {
+        "vpc_name": "default-vpc",
+        "ipv4": "10.200.208.11",
+        "cidr": "10.200.208.0/23"
+      },
+      "protocols": [
+        "WireGuard"
+      ],
+      "default_protocol": "WireGuard",
+      "port": 51820,
+      "status": "active",
+      "is_virtual": false,
+      "latency_ms": null,
+      "load_percent": null,
+      "notes": "Primary Singapore VPS node configured for com-itworldkl-vpn"
+    }
+  ]
+}
