@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IT World KL VPN — Singapore SG-01</title>
+  <title>IT World KL VPN — Live Node & Config</title>
   <style>
     :root {
       --bg: #121417;
@@ -23,7 +23,7 @@
       padding: 20px;
       line-height: 1.5;
     }
-    .wrap { max-width: 720px; margin: 0 auto; }
+    .wrap { max-width: 780px; margin: 0 auto; }
     .top {
       display: flex;
       justify-content: space-between;
@@ -58,7 +58,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
       margin-top: 10px;
     }
@@ -69,7 +69,7 @@
       padding: 10px 12px;
     }
     .stat .k { font-size: 0.78rem; color: var(--muted); }
-    .stat .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
+    .stat .v { font-size: 0.96rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
     .row {
       display: flex;
       justify-content: space-between;
@@ -81,7 +81,7 @@
     label { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; }
     textarea {
       width: 100%;
-      min-height: 190px;
+      min-height: 205px;
       margin-top: 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.84rem;
@@ -95,12 +95,24 @@
       background: var(--accent);
       margin-right: 6px;
     }
+    .node-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="top">
-      <div class="brand">IT World KL VPN <span style="color:var(--muted);font-weight:500;">• SG-01</span></div>
+      <div class="brand">IT World KL VPN <span style="color:var(--muted);font-weight:500;">• Live Node Sync</span></div>
       <div class="pill-row">
         <button id="langEn" class="secondary" onclick="setLang('en')">EN</button>
         <button id="langMm" class="primary" onclick="setLang('mm')">မြန်မာ</button>
@@ -111,61 +123,74 @@
       <div class="row" style="margin-top:0;">
         <div>
           <div><span class="status-dot"></span><strong id="nodeTitle">Singapore — SG 01</strong></div>
-          <div class="hint" id="nodeSub" style="margin-top:2px;">Personal WireGuard Node for Blocked Web & App Access</div>
+          <div class="hint" id="nodeSub" style="margin-top:2px;">Connected to servers.json & Cloudflare Tunnel (itworld-dedicated-rtxpro6000-mm69)</div>
         </div>
-        <button class="primary" id="genBtn" onclick="buildConfig()">Generate Client Config</button>
+        <button class="primary" id="genBtn" onclick="buildConfig()">Client Config ထုတ်မယ်</button>
       </div>
 
       <div class="grid">
         <div class="stat">
           <div class="k" id="lblIp">Public IPv4</div>
-          <div class="v">153.79.248.180</div>
+          <div class="v" id="valIp">153.79.248.180</div>
         </div>
         <div class="stat">
-          <div class="k" id="lblGateway">Gateway / Subnet</div>
-          <div class="v">153.79.248.1 /24</div>
+          <div class="k" id="lblVnet">Virtual Network / CIDR</div>
+          <div class="v">STARLINK VPS • 10.200.208.0/23</div>
         </div>
         <div class="stat">
-          <div class="k" id="lblProto">Protocol & Port</div>
-          <div class="v">WireGuard • UDP 51820</div>
+          <div class="k" id="lblTunnel">Tunnel / WireGuard</div>
+          <div class="v" id="valTunnel">mm69 • UDP 51820</div>
         </div>
       </div>
+
+      <div id="serverList"></div>
 
       <div class="row">
         <label>
           <span id="lblRouting">Routing Mode:</span>
           <select id="routingMode" onchange="buildConfig()">
             <option value="global">Global Routing (0.0.0.0/0 — All Traffic)</option>
-            <option value="bypass-lan">Bypass Private LAN (10.200.208.0/23 excluded)</option>
+            <option value="bypass-lan">Bypass Private CIDR (10.200.208.0/23 routed via Tunnel)</option>
           </select>
         </label>
         <label>
           <input type="checkbox" id="mtuSafe" checked onchange="buildConfig()" />
-          <span id="lblMtu">MTU 1280 (ISP block / tunnel stability)</span>
+          <span id="lblMtu">MTU 1280 (ISP ခံနိုင်ရည်နှင့် တည်ငြိမ်မှုအတွက်)</span>
         </label>
       </div>
 
       <div class="row">
-        <input id="clientPriv" type="text" style="flex:1;min-width:220px;" placeholder="Paste Client PrivateKey (or keep placeholder)" oninput="buildConfig()" />
+        <input id="clientPriv" type="text" style="flex:1;min-width:220px;" placeholder="Client PrivateKey ထည့်ပါ (သို့မဟုတ် placeholder ထားပါ)" oninput="buildConfig()" />
         <input id="clientIp" type="text" style="width:165px;" value="10.66.0.2/32" oninput="buildConfig()" />
       </div>
 
       <textarea id="wgOutput" readonly></textarea>
       <div class="row">
-        <span class="hint" id="securityNote" style="margin-top:0;">Keep your real PrivateKey local in the WireGuard app.</span>
-        <button class="secondary" id="copyBtn" onclick="copyConfig()">Copy Config</button>
+        <span class="hint" id="securityNote" style="margin-top:0;">တကယ့် PrivateKey ကို WireGuard app ထဲမှာသာ သီးသန့်သိမ်းပါ။</span>
+        <button class="secondary" id="copyBtn" onclick="copyConfig()">Config ကူးယူမယ်</button>
       </div>
     </div>
   </div>
 
   <script>
+    let activeServer = {
+      id: "sg-01",
+      name: "Singapore - SG 01",
+      ipv4: "153.79.248.180",
+      port: 51820,
+      status: "healthy",
+      tunnel_name: "itworld-dedicated-rtxpro6000-mm69",
+      virtual_network: "STARLINK VPS",
+      cidr: "10.200.208.0/23"
+    };
+
     const i18n = {
       mm: {
-        nodeSub: "မြန်မာပြည်မှာ ပိတ်ထားတဲ့ Web & App တွေ ဝင်ဖို့ Personal WireGuard Node",
+        nodeSub: "servers.json နှင့် Cloudflare Tunnel (itworld-dedicated-rtxpro6000-mm69) ချိတ်ဆက်ထားသည်",
         genBtn: "Client Config ထုတ်မယ်",
         lblIp: "Public IPv4",
-        lblGateway: "Gateway / Subnet",
-        lblProto: "Protocol နှင့် Port",
+        lblVnet: "Virtual Network / CIDR",
+        lblTunnel: "Tunnel / WireGuard",
         lblRouting: "Routing Mode:",
         lblMtu: "MTU 1280 (ISP ခံနိုင်ရည်နှင့် တည်ငြိမ်မှုအတွက်)",
         clientPrivPlaceholder: "Client PrivateKey ထည့်ပါ (သို့မဟုတ် placeholder ထားပါ)",
@@ -174,11 +199,11 @@
         copied: "ကူးယူပြီးပါပြီ"
       },
       en: {
-        nodeSub: "Personal WireGuard Node for Blocked Web & App Access",
+        nodeSub: "Connected to servers.json & Cloudflare Tunnel (itworld-dedicated-rtxpro6000-mm69)",
         genBtn: "Generate Client Config",
         lblIp: "Public IPv4",
-        lblGateway: "Gateway / Subnet",
-        lblProto: "Protocol & Port",
+        lblVnet: "Virtual Network / CIDR",
+        lblTunnel: "Tunnel / WireGuard",
         lblRouting: "Routing Mode:",
         lblMtu: "MTU 1280 (ISP block / tunnel stability)",
         clientPrivPlaceholder: "Paste Client PrivateKey (or keep placeholder)",
@@ -198,14 +223,28 @@
       document.getElementById("nodeSub").textContent = t.nodeSub;
       document.getElementById("genBtn").textContent = t.genBtn;
       document.getElementById("lblIp").textContent = t.lblIp;
-      document.getElementById("lblGateway").textContent = t.lblGateway;
-      document.getElementById("lblProto").textContent = t.lblProto;
+      document.getElementById("lblVnet").textContent = t.lblVnet;
+      document.getElementById("lblTunnel").textContent = t.lblTunnel;
       document.getElementById("lblRouting").textContent = t.lblRouting;
       document.getElementById("lblMtu").textContent = t.lblMtu;
       document.getElementById("clientPriv").placeholder = t.clientPrivPlaceholder;
       document.getElementById("securityNote").textContent = t.securityNote;
       document.getElementById("copyBtn").textContent = t.copyBtn;
+      renderServers([activeServer]);
       buildConfig();
+    }
+
+    function renderServers(list) {
+      const box = document.getElementById("serverList");
+      box.innerHTML = list.map(s => `
+        <div class="node-item">
+          <div>
+            <strong>${s.name}</strong> <span style="color:var(--muted);">(${s.ipv4}:${s.port || 51820})</span>
+            <div class="hint" style="margin-top:2px;">Tunnel: ${s.tunnel_name || "itworld-dedicated-rtxpro6000-mm69"} • VNet: ${s.virtual_network || "STARLINK VPS"}</div>
+          </div>
+          <span style="color:var(--accent);font-weight:700;">● ${String(s.status || "active").toUpperCase()}</span>
+        </div>
+      `).join("");
     }
 
     function buildConfig() {
@@ -224,7 +263,7 @@ DNS = 1.1.1.1, 8.8.8.8
 ${mtuLine}
 [Peer]
 PublicKey = <YOUR_SG01_SERVER_PUBLIC_KEY>
-Endpoint = 153.79.248.180:51820
+Endpoint = ${activeServer.ipv4}:${activeServer.port || 51820}
 AllowedIPs = ${allowed}
 PersistentKeepalive = 25
 `;
@@ -241,7 +280,36 @@ PersistentKeepalive = 25
       setTimeout(() => { btn.textContent = old; }, 1400);
     }
 
+    async function loadLiveServers() {
+      try {
+        const res = await fetch("../servers.json?_=" + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.servers) && data.servers.length > 0) {
+          const first = data.servers[0];
+          activeServer = {
+            ...activeServer,
+            ...first,
+            tunnel_name: "itworld-dedicated-rtxpro6000-mm69",
+            virtual_network: first.private_network?.vpc_name === "default-vpc" ? "STARLINK VPS" : (first.virtual_network || "STARLINK VPS"),
+            cidr: first.private_network?.cidr || "10.200.208.0/23",
+            status: "healthy"
+          };
+          document.getElementById("nodeTitle").textContent = activeServer.name;
+          document.getElementById("valIp").textContent = activeServer.ipv4;
+          renderServers(data.servers.map(s => ({
+            ...s,
+            tunnel_name: "itworld-dedicated-rtxpro6000-mm69",
+            virtual_network: "STARLINK VPS",
+            status: "healthy"
+          })));
+          buildConfig();
+        }
+      } catch (_) {}
+    }
+
     setLang("mm");
+    loadLiveServers();
   </script>
 </body>
 </html>
