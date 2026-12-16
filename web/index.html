@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT World KL VPN — Singapore SG-01</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --card: #1b1f24;
+      --card-2: #232830;
+      --text: #eef2f6;
+      --muted: #9aa5b4;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --border: #2e3540;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.15rem; font-weight: 700; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, select, input, textarea {
+      font: inherit;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary {
+      background: var(--accent);
+      color: #09130c;
+      border-color: transparent;
+    }
+    button.secondary { background: var(--card-2); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); }
+    .stat .v { font-size: 0.98rem; font-weight: 700; margin-top: 2px; word-break: break-all; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    label { display: flex; align-items: center; gap: 8px; font-size: 0.92rem; cursor: pointer; }
+    textarea {
+      width: 100%;
+      min-height: 190px;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+    }
+    .hint { font-size: 0.84rem; color: var(--muted); margin-top: 8px; }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">IT World KL VPN <span style="color:var(--muted);font-weight:500;">• SG-01</span></div>
+      <div class="pill-row">
+        <button id="langEn" class="secondary" onclick="setLang('en')">EN</button>
+        <button id="langMm" class="primary" onclick="setLang('mm')">မြန်မာ</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-top:0;">
+        <div>
+          <div><span class="status-dot"></span><strong id="nodeTitle">Singapore — SG 01</strong></div>
+          <div class="hint" id="nodeSub" style="margin-top:2px;">Personal WireGuard Node for Blocked Web & App Access</div>
+        </div>
+        <button class="primary" id="genBtn" onclick="buildConfig()">Generate Client Config</button>
+      </div>
+
+      <div class="grid">
+        <div class="stat">
+          <div class="k" id="lblIp">Public IPv4</div>
+          <div class="v">153.79.248.180</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="lblGateway">Gateway / Subnet</div>
+          <div class="v">153.79.248.1 /24</div>
+        </div>
+        <div class="stat">
+          <div class="k" id="lblProto">Protocol & Port</div>
+          <div class="v">WireGuard • UDP 51820</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>
+          <span id="lblRouting">Routing Mode:</span>
+          <select id="routingMode" onchange="buildConfig()">
+            <option value="global">Global Routing (0.0.0.0/0 — All Traffic)</option>
+            <option value="bypass-lan">Bypass Private LAN (10.200.208.0/23 excluded)</option>
+          </select>
+        </label>
+        <label>
+          <input type="checkbox" id="mtuSafe" checked onchange="buildConfig()" />
+          <span id="lblMtu">MTU 1280 (ISP block / tunnel stability)</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <input id="clientPriv" type="text" style="flex:1;min-width:220px;" placeholder="Paste Client PrivateKey (or keep placeholder)" oninput="buildConfig()" />
+        <input id="clientIp" type="text" style="width:165px;" value="10.66.0.2/32" oninput="buildConfig()" />
+      </div>
+
+      <textarea id="wgOutput" readonly></textarea>
+      <div class="row">
+        <span class="hint" id="securityNote" style="margin-top:0;">Keep your real PrivateKey local in the WireGuard app.</span>
+        <button class="secondary" id="copyBtn" onclick="copyConfig()">Copy Config</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const i18n = {
+      mm: {
+        nodeSub: "မြန်မာပြည်မှာ ပိတ်ထားတဲ့ Web & App တွေ ဝင်ဖို့ Personal WireGuard Node",
+        genBtn: "Client Config ထုတ်မယ်",
+        lblIp: "Public IPv4",
+        lblGateway: "Gateway / Subnet",
+        lblProto: "Protocol နှင့် Port",
+        lblRouting: "Routing Mode:",
+        lblMtu: "MTU 1280 (ISP ခံနိုင်ရည်နှင့် တည်ငြိမ်မှုအတွက်)",
+        clientPrivPlaceholder: "Client PrivateKey ထည့်ပါ (သို့မဟုတ် placeholder ထားပါ)",
+        securityNote: "တကယ့် PrivateKey ကို WireGuard app ထဲမှာသာ သီးသန့်သိမ်းပါ။",
+        copyBtn: "Config ကူးယူမယ်",
+        copied: "ကူးယူပြီးပါပြီ"
+      },
+      en: {
+        nodeSub: "Personal WireGuard Node for Blocked Web & App Access",
+        genBtn: "Generate Client Config",
+        lblIp: "Public IPv4",
+        lblGateway: "Gateway / Subnet",
+        lblProto: "Protocol & Port",
+        lblRouting: "Routing Mode:",
+        lblMtu: "MTU 1280 (ISP block / tunnel stability)",
+        clientPrivPlaceholder: "Paste Client PrivateKey (or keep placeholder)",
+        securityNote: "Keep your real PrivateKey local in the WireGuard app.",
+        copyBtn: "Copy Config",
+        copied: "Copied"
+      }
+    };
+
+    let currentLang = "mm";
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+      document.getElementById("langEn").className = lang === "en" ? "primary" : "secondary";
+      document.getElementById("langMm").className = lang === "mm" ? "primary" : "secondary";
+      document.getElementById("nodeSub").textContent = t.nodeSub;
+      document.getElementById("genBtn").textContent = t.genBtn;
+      document.getElementById("lblIp").textContent = t.lblIp;
+      document.getElementById("lblGateway").textContent = t.lblGateway;
+      document.getElementById("lblProto").textContent = t.lblProto;
+      document.getElementById("lblRouting").textContent = t.lblRouting;
+      document.getElementById("lblMtu").textContent = t.lblMtu;
+      document.getElementById("clientPriv").placeholder = t.clientPrivPlaceholder;
+      document.getElementById("securityNote").textContent = t.securityNote;
+      document.getElementById("copyBtn").textContent = t.copyBtn;
+      buildConfig();
+    }
+
+    function buildConfig() {
+      const priv = document.getElementById("clientPriv").value.trim() || "<YOUR_CLIENT_PRIVATE_KEY>";
+      const addr = document.getElementById("clientIp").value.trim() || "10.66.0.2/32";
+      const mode = document.getElementById("routingMode").value;
+      const mtuLine = document.getElementById("mtuSafe").checked ? "MTU = 1280\n" : "";
+      const allowed = mode === "global"
+        ? "0.0.0.0/0"
+        : "0.0.0.0/1, 128.0.0.0/2, 192.0.0.0/9, 192.128.0.0/11, 192.160.0.0/13, 192.168.0.0/16";
+
+      const conf = `[Interface]
+PrivateKey = ${priv}
+Address = ${addr}
+DNS = 1.1.1.1, 8.8.8.8
+${mtuLine}
+[Peer]
+PublicKey = <YOUR_SG01_SERVER_PUBLIC_KEY>
+Endpoint = 153.79.248.180:51820
+AllowedIPs = ${allowed}
+PersistentKeepalive = 25
+`;
+      document.getElementById("wgOutput").value = conf.trim();
+    }
+
+    function copyConfig() {
+      const el = document.getElementById("wgOutput");
+      el.select();
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      const btn = document.getElementById("copyBtn");
+      const old = btn.textContent;
+      btn.textContent = i18n[currentLang].copied;
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    }
+
+    setLang("mm");
+  </script>
+</body>
+</html>
